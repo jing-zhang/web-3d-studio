@@ -15,6 +15,8 @@ npm run build        # type-checks, then writes dist/index.html
 
 Open `dist/index.html` in a desktop browser. The build produces one self-contained file, so you can also copy it anywhere and open it directly.
 
+A pre-built standalone copy of the editor is available at [publish/web-3d-studio.html](publish/web-3d-studio.html). Open it directly in a desktop browser; no build step or server is required.
+
 For development with hot reload:
 
 ```sh
