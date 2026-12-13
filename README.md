@@ -2,6 +2,8 @@
 
 A browser-based 3D modelling and animation editor inspired by Blender, plus a command-line tool that edits the same project files. Built with Three.js, React, TypeScript, Zustand and Tailwind.
 
+![Web 3D Studio screenshot](publish/image.png)
+
 The editor covers primitive modelling, transform gizmos, cameras, lights with shadows, a material editor, keyframe animation with a timeline, undo/redo, project save and load, model import, and GLB export. Everything runs offline, with no server and no install for end users.
 
 ## Quick start
