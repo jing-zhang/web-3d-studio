@@ -57,6 +57,14 @@ node dist-cli/studio.mjs help
 
 成功时输出 `{"ok": true, "command": …, "result": …}`。失败时输出 `{"ok": false, "error": …}` 并以退出码 1 结束。完整命令参考请查看 [docs/CLI.md](docs/CLI.md)。
 
+## AI 建模技能
+
+本仓库包含一个供兼容 AI 编程助手使用的工作区技能：[web-3d-studio-modeling](.agents/skills/web-3d-studio-modeling/SKILL.md)。它说明如何使用 `studio` 命令行工具创建、编辑、制作动画、验证和导出场景。
+
+在支持工作区技能的 AI 助手中打开本仓库后，可以这样提出请求：“使用 Web 3D Studio 建模技能，创建一棵低多边形树并导出为 GLB。”如果刚添加技能后未被识别，请新建 AI 助手会话或重新加载工作区。
+
+要添加其他工作区技能，请创建 `.agents/skills/<skill-name>/SKILL.md`，在文件开头添加包含 `name` 和简短 `description` 的 YAML front matter，然后编写供 AI 使用的操作说明和示例。命令行示例应与 [docs/CLI.md](docs/CLI.md) 保持一致。
+
 ## 项目结构
 
 ```
@@ -79,6 +87,7 @@ src/
     demo.ts                  内置演示动画
   cli/                       Studio 命令行工具
 docs/CLI.md                  命令参考文档
+.agents/skills/              供兼容 AI 助手使用的工作区技能
 ```
 
 项目文件是使用 `format: "web3d-studio"` 标识的 JSON 格式。加载时会校验全部字段，并丢弃无法识别的内容，因此手动编辑的文件不会使编辑器崩溃。

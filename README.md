@@ -55,6 +55,14 @@ node dist-cli/studio.mjs help
 
 Success prints `{"ok": true, "command": …, "result": …}`. Failure prints `{"ok": false, "error": …}` and exits with code 1. The full command reference is in [docs/CLI.md](docs/CLI.md).
 
+## AI modeling skill
+
+This repository includes a workspace skill for compatible AI coding agents: [web-3d-studio-modeling](.agents/skills/web-3d-studio-modeling/SKILL.md). It explains how to create, edit, animate, validate, and export scenes with the `studio` CLI.
+
+With this repository open in an agent that supports workspace skills, ask for example: “Use the Web 3D Studio modeling skill to create a low-poly tree and export it as GLB.” If the skill was just added and is not detected, start a new agent session or reload the workspace.
+
+To add another workspace skill, create `.agents/skills/<skill-name>/SKILL.md`. Add YAML front matter with a `name` and a short `description`, followed by instructions and examples for the agent. Keep CLI examples aligned with [docs/CLI.md](docs/CLI.md).
+
 ## Project layout
 
 ```
@@ -77,6 +85,7 @@ src/
     demo.ts                  the built-in demo animation
   cli/                       the studio command-line tool
 docs/CLI.md                  command reference
+.agents/skills/              workspace skills for compatible AI agents
 ```
 
 The project file is JSON with `format: "web3d-studio"`. Loading validates every field and drops anything it cannot interpret, so a hand-edited file cannot crash the editor.
