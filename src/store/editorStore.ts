@@ -2,16 +2,20 @@ import { create } from 'zustand';
 import type { Channel, Interp, ObjectData, Project, SceneData, Shading, Tool } from '../types';
 import * as anim from '../engine/AnimationManager';
 import * as om from '../engine/ObjectManager';
+import type { Language } from '../i18n';
 
-export interface Prefs { autosave: boolean; grid: boolean; snapMove: number; snapRotate: number; snapScale: number; interp: Interp }
-const DEFAULT_PREFS: Prefs = { autosave: true, grid: true, snapMove: 0.5, snapRotate: 15, snapScale: 0.1, interp: 'easeInOut' };
+export interface Prefs { autosave: boolean; grid: boolean; snapMove: number; snapRotate: number; snapScale: number; interp: Interp; language: Language }
+const DEFAULT_PREFS: Prefs = { autosave: true, grid: true, snapMove: 0.5, snapRotate: 15, snapScale: 0.1, interp: 'easeInOut', language: 'en' };
 
 export const storage = {
   get(key: string) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key: string, value: string) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
 };
 const loadPrefs = (): Prefs => {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(storage.get('web3d.prefs') || '{}') }; } catch { return DEFAULT_PREFS; }
+  try {
+    const saved = { ...DEFAULT_PREFS, ...JSON.parse(storage.get('web3d.prefs') || '{}') };
+    return { ...saved, language: saved.language === 'zh' ? 'zh' : 'en' };
+  } catch { return DEFAULT_PREFS; }
 };
 
 export interface State {

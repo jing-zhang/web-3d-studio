@@ -1,5 +1,7 @@
 # Web 3D Studio
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 A browser-based 3D modelling and animation editor inspired by Blender, plus a command-line tool that edits the same project files. Built with Three.js, React, TypeScript, Zustand and Tailwind.
 
 ![Web 3D Studio screenshot](publish/image.png)

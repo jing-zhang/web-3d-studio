@@ -6,12 +6,14 @@ import * as anim from '../../engine/AnimationManager';
 import { command, menuItems } from '../../utils/commands';
 import { NumberField, ColorField, openMenu } from '../ui';
 import * as THREE from 'three';
+import { t } from '../../i18n';
 
 const LABEL_W = 150;
 const PAD = 12;
 
 export default function Timeline() {
   const scene = useScene();
+  const language = useStore((s) => s.prefs.language);
   const { start, end: last, fps } = scene.settings;
   const frame = useStore((s) => s.frame);
   const playing = useStore((s) => s.playing);
@@ -155,7 +157,7 @@ export default function Timeline() {
     <div ref={root} data-timeline className="flex h-full min-h-0 flex-col bg-[#303030]">
       <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-black bg-[#333] px-2 py-1 whitespace-nowrap">
         <button className={`${icon} ${autoKey ? '!bg-red-700' : ''}`} title="Auto keyframe: record changes automatically" aria-label="Auto keyframe" aria-pressed={autoKey} onClick={() => useStore.setState({ autoKey: !autoKey })}><CircleDot size={13} /></button>
-        <button className="btn" title="Insert keyframe (I)" onClick={() => insertKeyframe()}><Diamond size={12} />Insert Keyframe</button>
+        <button className="btn" title={`${t(language, 'timeline.insert', 'Insert Keyframe')} (I)`} onClick={() => insertKeyframe()}><Diamond size={12} />{t(language, 'timeline.insert', 'Insert Keyframe')}</button>
         <span className="mx-auto" />
         <button className={icon} title="Jump to start" aria-label="Jump to start" onClick={() => setFrame(start)}><ChevronFirst size={14} /></button>
         <button className={icon} title="Previous keyframe (↓)" aria-label="Previous keyframe" onClick={command('prevKey').run}><SkipBack size={13} /></button>

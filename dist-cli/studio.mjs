@@ -27200,7 +27200,7 @@ var createImpl = (createState) => {
 var create = ((createState) => createState ? createImpl(createState) : createImpl);
 
 // src/store/editorStore.ts
-var DEFAULT_PREFS = { autosave: true, grid: true, snapMove: 0.5, snapRotate: 15, snapScale: 0.1, interp: "easeInOut" };
+var DEFAULT_PREFS = { autosave: true, grid: true, snapMove: 0.5, snapRotate: 15, snapScale: 0.1, interp: "easeInOut", language: "en" };
 var storage = {
   get(key) {
     try {
@@ -27220,7 +27220,8 @@ var storage = {
 };
 var loadPrefs = () => {
   try {
-    return { ...DEFAULT_PREFS, ...JSON.parse(storage.get("web3d.prefs") || "{}") };
+    const saved = { ...DEFAULT_PREFS, ...JSON.parse(storage.get("web3d.prefs") || "{}") };
+    return { ...saved, language: saved.language === "zh" ? "zh" : "en" };
   } catch {
     return DEFAULT_PREFS;
   }

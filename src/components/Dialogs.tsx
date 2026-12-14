@@ -4,6 +4,7 @@ import { useStore, setPrefs } from '../store/editorStore';
 import { INTERPS } from '../engine/AnimationManager';
 import type { Interp } from '../types';
 import { Modal, NumberField, Row, useUI } from './ui';
+import { t } from '../i18n';
 
 function Search({ close }: { close: () => void }) {
   const [q, setQ] = useState('');
@@ -35,19 +36,26 @@ function Search({ close }: { close: () => void }) {
 
 function Preferences({ close }: { close: () => void }) {
   const prefs = useStore((s) => s.prefs);
+  const language = prefs.language;
   return (
-    <Modal title="Preferences" onClose={close}>
-      <Row label="Autosave"><label className="flex items-center gap-1.5"><input type="checkbox" checked={prefs.autosave} onChange={(e) => setPrefs({ autosave: e.target.checked })} />keep a copy in this browser</label></Row>
-      <Row label="Grid and axes"><input type="checkbox" aria-label="Grid" checked={prefs.grid} onChange={(e) => setPrefs({ grid: e.target.checked })} /></Row>
-      <Row label="Move snap"><NumberField title="Move snap" value={prefs.snapMove} min={0.01} max={10} step={0.02} onChange={(snapMove) => setPrefs({ snapMove })} /></Row>
-      <Row label="Rotate snap °"><NumberField title="Rotate snap" value={prefs.snapRotate} min={1} max={90} step={0.5} onChange={(snapRotate) => setPrefs({ snapRotate })} /></Row>
-      <Row label="Scale snap"><NumberField title="Scale snap" value={prefs.snapScale} min={0.01} max={1} step={0.01} onChange={(snapScale) => setPrefs({ snapScale })} /></Row>
-      <Row label="New keys">
+    <Modal title={t(language, 'prefs.title', 'Preferences')} onClose={close}>
+      <Row label={t(language, 'prefs.language', 'Language')}>
+        <select aria-label={t(language, 'prefs.language', 'Language')} className="w-full" value={prefs.language} onChange={(e) => setPrefs({ language: e.target.value as 'en' | 'zh' })}>
+          <option value="en">{t(language, 'language.en', 'English')}</option>
+          <option value="zh">{t(language, 'language.zh', '中文')}</option>
+        </select>
+      </Row>
+      <Row label={t(language, 'prefs.autosave', 'Autosave')}><label className="flex items-center gap-1.5"><input type="checkbox" checked={prefs.autosave} onChange={(e) => setPrefs({ autosave: e.target.checked })} />{t(language, 'prefs.autosaveHint', 'keep a copy in this browser')}</label></Row>
+      <Row label={t(language, 'prefs.grid', 'Grid and axes')}><input type="checkbox" aria-label="Grid" checked={prefs.grid} onChange={(e) => setPrefs({ grid: e.target.checked })} /></Row>
+      <Row label={t(language, 'prefs.moveSnap', 'Move snap')}><NumberField title="Move snap" value={prefs.snapMove} min={0.01} max={10} step={0.02} onChange={(snapMove) => setPrefs({ snapMove })} /></Row>
+      <Row label={t(language, 'prefs.rotateSnap', 'Rotate snap °')}><NumberField title="Rotate snap" value={prefs.snapRotate} min={1} max={90} step={0.5} onChange={(snapRotate) => setPrefs({ snapRotate })} /></Row>
+      <Row label={t(language, 'prefs.scaleSnap', 'Scale snap')}><NumberField title="Scale snap" value={prefs.snapScale} min={0.01} max={1} step={0.01} onChange={(snapScale) => setPrefs({ snapScale })} /></Row>
+      <Row label={t(language, 'prefs.newKeys', 'New keys')}>
         <select aria-label="Default interpolation" className="w-full" value={prefs.interp} onChange={(e) => setPrefs({ interp: e.target.value as Interp })}>
           {INTERPS.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
         </select>
       </Row>
-      <p className="pt-2 text-neutral-500">Hold Ctrl while moving, rotating or scaling to snap.</p>
+      <p className="pt-2 text-neutral-500">{t(language, 'prefs.snapHint', 'Hold Ctrl while moving, rotating or scaling to snap.')}</p>
     </Modal>
   );
 }

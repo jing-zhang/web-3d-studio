@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { download, exportGLB, importModel, parseProject, saveProject } from './serialization';
 import { demoProject } from './demo';
 import { useUI, type MenuEntry } from '../components/ui';
+import { t } from '../i18n';
 
 export interface Command { id: string; group: string; label: string; keys?: string; run: () => void; enabled?: () => boolean }
 
@@ -185,7 +186,7 @@ export function menuItems(ids: string[]): MenuEntry[] {
   return ids.map((id) => {
     if (id === '-') return '-';
     const c = command(id);
-    return { label: c.label, keys: c.keys, run: c.run, disabled: c.enabled ? !c.enabled() : false };
+    return { label: t(useStore.getState().prefs.language, `command.${id}`, c.label), keys: c.keys, run: c.run, disabled: c.enabled ? !c.enabled() : false };
   });
 }
 export const ADD_IDS = () => [...list.filter((c) => c.group === 'Add')].flatMap((c) => (c.id === 'add-directional' || c.id === 'add-camera' ? ['-', c.id] : [c.id]));
