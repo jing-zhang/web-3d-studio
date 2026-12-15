@@ -24,6 +24,7 @@ export function PopupMenu() {
   }, [menu]);
   useEffect(() => {
     if (!menu) return;
+    ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')?.focus();
     const down = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
       if (!ref.current?.contains(t) && !t.closest('[data-menubar]')) closeMenu();
@@ -33,7 +34,18 @@ export function PopupMenu() {
   }, [menu]);
   if (!menu) return null;
   return (
-    <div ref={ref} className="menu max-h-[calc(100vh-8px)] overflow-auto" role="menu" onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className="menu max-h-[calc(100vh-8px)] overflow-auto" role="menu"
+      onContextMenu={(e) => e.preventDefault()}
+      onKeyDown={(e) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const items = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not([disabled])') ?? []);
+        if (!items.length) return;
+        const index = items.indexOf(document.activeElement as HTMLButtonElement);
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 :
+          e.key === 'ArrowDown' ? (index + 1) % items.length : (index - 1 + items.length) % items.length;
+        items[next]?.focus();
+      }}>
       {menu.items.map((it, i) =>
         it === '-' ? <div key={i} className="my-1 h-px bg-neutral-700" /> : (
           <button key={i} role="menuitem" className="menu-item" disabled={it.disabled} onClick={() => { closeMenu(); it.run(); }}>
@@ -45,9 +57,29 @@ export function PopupMenu() {
 }
 
 export function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = ref.current;
+    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []);
+    (dialog?.querySelector<HTMLElement>('input, button, select') ?? dialog)?.focus();
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', keydown);
+    return () => { document.removeEventListener('keydown', keydown); previous?.focus(); };
+  }, []);
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center bg-black/50 pt-[10vh]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-label={title} className={`flex max-h-[75vh] w-full flex-col overflow-hidden rounded-md border border-black bg-[#2a2a2a] shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`flex max-h-[75vh] w-full flex-col overflow-hidden rounded-md border border-black bg-[#2a2a2a] shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}>
         <div className="panel-title">{title}<button className="btn" onClick={onClose}>Close</button></div>
         <div className="overflow-auto p-3">{children}</div>
       </div>
@@ -100,9 +132,30 @@ export function NumberField({ value, onChange, step = 0.1, min = -Infinity, max 
     <div className="flex min-w-0 items-center gap-1" title={title}>
       {label && <span className="w-3 shrink-0 text-neutral-400">{label}</span>}
       {text === null ? (
-        <div role="spinbutton" aria-label={title ?? label} aria-valuenow={value} tabIndex={disabled ? -1 : 0}
+        <div role="spinbutton" aria-label={title ?? label} aria-valuenow={value} aria-valuemin={min === -Infinity ? undefined : min}
+          aria-valuemax={max === Infinity ? undefined : max} tabIndex={disabled ? -1 : 0}
           className={`min-w-0 flex-1 truncate rounded-[3px] border border-[#111] bg-[#545454] px-1.5 py-[2px] text-right tabular-nums ${disabled ? 'opacity-50' : 'cursor-ew-resize hover:bg-[#656565]'}`}
-          onPointerDown={drag} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setText(shown); } }}>{shown}</div>
+          onPointerDown={drag} onKeyDown={(e) => {
+            if (e.key === 'Enter') { e.preventDefault(); setText(shown); }
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              begin();
+              onChange(clamp(+(value + (e.key === 'ArrowUp' ? step : -step) * (e.shiftKey ? 10 : 1)).toFixed(digits)));
+              end();
+            }
+            if (e.key === 'PageUp' || e.key === 'PageDown') {
+              e.preventDefault();
+              begin();
+              onChange(clamp(+(value + (e.key === 'PageUp' ? step : -step) * 10).toFixed(digits)));
+              end();
+            }
+            if (e.key === 'Home' || e.key === 'End') {
+              e.preventDefault();
+              begin();
+              onChange(e.key === 'Home' ? min : max);
+              end();
+            }
+          }}>{shown}</div>
       ) : (
         <input autoFocus aria-label={title ?? label} className="min-w-0 flex-1 text-right" value={text}
           onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)} onBlur={submit}

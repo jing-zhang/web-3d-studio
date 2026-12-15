@@ -7,7 +7,7 @@ import PropertiesPanel from './components/PropertiesPanel/PropertiesPanel';
 import Timeline from './components/Timeline/Timeline';
 import Dialogs from './components/Dialogs';
 import { PopupMenu } from './components/ui';
-import { useStore, loadProject, notify, storage, useActive } from './store/editorStore';
+import { useStore, loadProject, notify, useActive, getAutosave, setAutosave } from './store/editorStore';
 import { bindShortcuts } from './utils/keyboardShortcuts';
 import { parseProject, serializeProject } from './utils/serialization';
 
@@ -15,21 +15,24 @@ const AUTOSAVE = 'web3d.autosave';
 
 function useAutosave() {
   useEffect(() => {
-    const saved = storage.get(AUTOSAVE);
-    if (saved && useStore.getState().prefs.autosave) {
-      try { loadProject(parseProject(saved)); notify('Restored your autosaved project (File → New Project to start over)'); }
-      catch { notify('The autosave could not be read', true); }
-    }
+    void getAutosave(AUTOSAVE).then((saved) => {
+      if (saved && useStore.getState().prefs.autosave) {
+        try { loadProject(parseProject(saved)); notify('Restored your autosaved project (File → New Project to start over)'); }
+        catch { notify('The autosave could not be read', true); }
+      }
+    });
     let timer = 0, warned = false;
     const save = () => {
       clearTimeout(timer);
       timer = 0;
       const s = useStore.getState();
       if (!s.prefs.autosave || s.txn) return;
-      if (!storage.set(AUTOSAVE, serializeProject(s.project)) && !warned) {
-        warned = true;
-        notify('Autosave failed (storage is full or blocked). Use File → Save Project.', true);
-      }
+      void setAutosave(AUTOSAVE, serializeProject(s.project)).then((ok) => {
+        if (!ok && !warned) {
+          warned = true;
+          notify('Autosave failed (storage is full or blocked). Use File → Save Project.', true);
+        }
+      });
     };
     const unsubscribe = useStore.subscribe((s, p) => {
       if (s.project === p.project || s.playing) return;
@@ -56,9 +59,17 @@ function Toast() {
 }
 
 /** Drag handle that resizes a neighbouring panel. */
-function Splitter({ vertical, onDrag }: { vertical?: boolean; onDrag: (e: PointerEvent) => void }) {
+function Splitter({ vertical, onDrag, onKey }: { vertical?: boolean; onDrag: (e: PointerEvent) => void; onKey: (delta: number) => void }) {
   return (
-    <div role="separator" className={`shrink-0 touch-none bg-black hover:bg-[#4772b3] ${vertical ? 'w-[3px] cursor-col-resize' : 'h-[3px] cursor-row-resize'}`}
+    <div role="separator" tabIndex={0} aria-orientation={vertical ? 'vertical' : 'horizontal'}
+      aria-valuemin={vertical ? 200 : 110} aria-valuemax={vertical ? innerWidth * 0.6 : innerHeight * 0.65}
+      className={`shrink-0 touch-none bg-black hover:bg-[#4772b3] ${vertical ? 'w-[3px] cursor-col-resize' : 'h-[3px] cursor-row-resize'}`}
+      onKeyDown={(e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const positive = e.key === 'ArrowRight' || e.key === 'ArrowUp';
+        onKey(positive ? 12 : -12);
+      }}
       onPointerDown={(e) => {
         e.preventDefault();
         const up = () => { window.removeEventListener('pointermove', onDrag); window.removeEventListener('pointerup', up); };
@@ -84,13 +95,15 @@ export default function App() {
       <div className="flex min-h-0 flex-1">
         <Toolbar />
         <Viewport />
-        <Splitter vertical onDrag={(e) => setSide(Math.min(innerWidth * 0.6, Math.max(200, innerWidth - e.clientX)))} />
+        <Splitter vertical onDrag={(e) => setSide(Math.min(innerWidth * 0.6, Math.max(200, innerWidth - e.clientX)))}
+          onKey={(delta) => setSide((value) => Math.min(innerWidth * 0.6, Math.max(200, value + delta)))} />
         <aside className="flex min-h-0 shrink-0 flex-col bg-[#303030]" style={{ width: side, maxWidth: '45vw' }} data-selected={hasObject}>
           <div className={`flex min-h-0 flex-col ${showProps ? 'h-[34%]' : 'flex-1'}`}><ObjectHierarchy /></div>
           {showProps && <><div className="h-[3px] shrink-0 bg-black" /><div className="min-h-0 flex-1" aria-label="Properties"><PropertiesPanel /></div></>}
         </aside>
       </div>
-      <Splitter onDrag={(e) => setBottom(Math.min(innerHeight * 0.65, Math.max(110, innerHeight - e.clientY)))} />
+      <Splitter onDrag={(e) => setBottom(Math.min(innerHeight * 0.65, Math.max(110, innerHeight - e.clientY)))}
+        onKey={(delta) => setBottom((value) => Math.min(innerHeight * 0.65, Math.max(110, value + delta)))} />
       <div className="shrink-0" style={{ height: bottom }}><Timeline /></div>
       <PopupMenu />
       <Dialogs />

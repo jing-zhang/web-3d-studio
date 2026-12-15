@@ -21364,7 +21364,7 @@ var SHAPES = {
 };
 
 // src/engine/ObjectManager.ts
-var uid = () => Math.random().toString(36).slice(2, 10);
+var uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 var DEG = Math.PI / 180;
 function uniqueName(scene, base) {
   const names = new Set(scene.objects.map((o) => o.name));
@@ -27300,6 +27300,8 @@ function readObject(raw, assets) {
     Object.assign(o, { kind: "camera", camera: like({ fov: 40, near: 0.1, far: 200 }, raw.camera) });
   } else if (raw.kind === "model" && raw.model && assets[raw.model.assetId]) {
     Object.assign(o, { kind: "model", model: { assetId: raw.model.assetId, override: raw.model.override === true }, material: like(defaultMaterial(), raw.material) });
+  } else if (raw.kind === "model" && raw.model) {
+    o.name = `[Missing model] ${o.name}`;
   }
   for (const c of CHANNELS) {
     const list = raw.keys?.[c];
@@ -27313,6 +27315,7 @@ function readObject(raw, assets) {
 function parseProject(text) {
   const raw = JSON.parse(text);
   if (raw?.format !== "web3d-studio" || !Array.isArray(raw.scenes) || !raw.scenes.length) throw new Error("This is not a Web 3D Studio project file");
+  if (raw.version !== void 0 && raw.version !== 1) throw new Error(`Unsupported project file version: ${String(raw.version)}`);
   const assets = {};
   for (const [id, a] of Object.entries(raw.assets ?? {}))
     if (a && typeof a.data === "string" && ["glb", "gltf", "obj", "stl"].includes(a.format)) assets[id] = { name: str(a.name, "model"), format: a.format, data: a.data };

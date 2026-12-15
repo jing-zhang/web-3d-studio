@@ -11,6 +11,46 @@ export const storage = {
   get(key: string) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key: string, value: string) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
 };
+
+const AUTOSAVE_DB = 'web3d-studio';
+const AUTOSAVE_STORE = 'autosave';
+const openAutosaveDb = () => new Promise<IDBDatabase>((resolve, reject) => {
+  if (!globalThis.indexedDB) return reject(new Error('IndexedDB is unavailable'));
+  const request = indexedDB.open(AUTOSAVE_DB, 1);
+  request.onupgradeneeded = () => {
+    if (!request.result.objectStoreNames.contains(AUTOSAVE_STORE)) request.result.createObjectStore(AUTOSAVE_STORE);
+  };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+
+export async function getAutosave(key: string): Promise<string | null> {
+  try {
+    const db = await openAutosaveDb();
+    return await new Promise<string | null>((resolve, reject) => {
+      const request = db.transaction(AUTOSAVE_STORE, 'readonly').objectStore(AUTOSAVE_STORE).get(key);
+      request.onsuccess = () => resolve(typeof request.result === 'string' ? request.result : null);
+      request.onerror = () => reject(request.error);
+    });
+  } catch {
+    return storage.get(key);
+  }
+}
+
+export async function setAutosave(key: string, value: string): Promise<boolean> {
+  try {
+    const db = await openAutosaveDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(AUTOSAVE_STORE, 'readwrite');
+      tx.objectStore(AUTOSAVE_STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return true;
+  } catch {
+    return storage.set(key, value);
+  }
+}
 const loadPrefs = (): Prefs => {
   try {
     const saved = { ...DEFAULT_PREFS, ...JSON.parse(storage.get('web3d.prefs') || '{}') };

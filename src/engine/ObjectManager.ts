@@ -5,7 +5,9 @@ import { defaultMaterial } from './MaterialManager';
 import { defaultLight, LIGHT_NAMES } from './LightManager';
 import { SHAPES } from './geometry';
 
-export const uid = () => Math.random().toString(36).slice(2, 10);
+export const uid = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const DEG = Math.PI / 180;
 
 export function uniqueName(scene: SceneData, base: string) {

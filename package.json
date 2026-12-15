@@ -3,11 +3,18 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "npm@11",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "build:cli": "esbuild src/cli/main.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist-cli/studio.mjs",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test && npm run build && npm run build:cli"
   },
   "keywords": [],
   "author": "",
@@ -30,7 +37,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   },
   "private": true
 }

@@ -305,6 +305,7 @@ export class SceneManager {
     // Child objects have their own entries; only release what this entry created.
     if (e.data.mesh && e.content) { (e.content as THREE.Mesh).geometry.dispose(); ((e.content as THREE.Mesh).userData.material as THREE.Material).dispose(); }
     if (e.data.light) (e.content as THREE.Light).dispose();
+    if (e.data.model) this.disposeTree(e.node);
     if (e.helper) this.disposeTree(e.helper);
   }
 

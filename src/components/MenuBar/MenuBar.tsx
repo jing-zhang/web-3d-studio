@@ -1,5 +1,5 @@
 import { Box } from 'lucide-react';
-import { commitProject, sceneOf, setPrefs, switchScene, useStore } from '../../store/editorStore';
+import { begin, commitProject, end, sceneOf, setPrefs, switchScene, useStore } from '../../store/editorStore';
 import { ADD_IDS, menuItems } from '../../utils/commands';
 import { openMenu, closeMenu, useUI } from '../ui';
 import { t } from '../../i18n';
@@ -38,11 +38,13 @@ export default function MenuBar() {
           <option value="zh">{t(language, 'language.zh', '中文')}</option>
         </select>
         <input aria-label="Project name" title="Project name" className="w-32" value={project.name}
-          onChange={(e) => useStore.setState((s) => ({ project: { ...s.project, name: e.target.value } }))} />
+          onFocus={begin} onBlur={end}
+          onChange={(e) => commitProject((p) => ({ ...p, name: e.target.value }))} />
         <select aria-label="Scene" title="Active scene" value={project.activeSceneId} onChange={(e) => switchScene(e.target.value)}>
           {project.scenes.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <input aria-label="Scene name" title="Rename scene" className="w-24" value={sceneOf(project).name}
+          onFocus={begin} onBlur={end}
           onChange={(e) => commitProject((p) => ({ ...p, scenes: p.scenes.map((s) => (s.id === p.activeSceneId ? { ...s, name: e.target.value } : s)) }))} />
       </div>
     </header>

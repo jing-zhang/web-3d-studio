@@ -27,8 +27,9 @@ function Item({ object, depth }: { object: ObjectData; depth: number }) {
   };
 
   return (
-    <li role="treeitem" aria-selected={index >= 0}>
-      <div className={`flex items-center gap-1 pr-1 ${bg} ${over ? 'outline outline-1 outline-orange-400' : ''}`} style={{ paddingLeft: depth * 12 + 4 }}
+    <li role="none">
+      <div role="treeitem" aria-selected={index >= 0} tabIndex={0}
+        className={`flex items-center gap-1 pr-1 ${bg} ${over ? 'outline outline-1 outline-orange-400' : ''}`} style={{ paddingLeft: depth * 12 + 4 }}
         draggable={!renaming}
         onDragStart={(e) => e.dataTransfer.setData('text/x-object', object.id)}
         onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true); }}
@@ -39,6 +40,10 @@ function Item({ object, depth }: { object: ObjectData; depth: number }) {
           if (id && id !== object.id) setParent(id, object.id);
         }}
         onClick={(e) => select(object.id, e.shiftKey || e.ctrlKey || e.metaKey)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(object.id, e.shiftKey); }
+          if (e.key === 'F2') { e.preventDefault(); useUI.setState({ renaming: object.id }); }
+        }}
         onDoubleClick={() => useUI.setState({ renaming: object.id })}
         onContextMenu={(e) => { e.preventDefault(); if (index < 0) select(object.id); openMenu(e.clientX, e.clientY, menuItems(OBJECT_CONTEXT)); }}>
         <button aria-label={open ? 'Collapse' : 'Expand'} className={`w-3 shrink-0 ${kids.length ? '' : 'invisible'}`} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>

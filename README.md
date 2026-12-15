@@ -36,7 +36,7 @@ npm run dev
 - **Find anything:** `F3` opens command search. `N` toggles the properties panel. `Ctrl+Z` / `Ctrl+Shift+Z` undo and redo.
 - **Files:** File menu → Save Project writes a `.json` file. Open Project reads one back. Import Model accepts `.glb`, self-contained `.gltf`, `.obj` (without material files) and `.stl`. Export Scene writes a `.glb`. Render Image saves a 1920×1080 PNG from the active camera.
 
-The editor autosaves to the browser's local storage. That copy is per browser and is not a substitute for saving a project file.
+The editor autosaves to IndexedDB in the browser. That copy is per browser and is not a substitute for saving a project file.
 
 Open **Help → Shortcuts & Help** in the menu bar for the full shortcut list.
 
@@ -98,18 +98,17 @@ The project file is JSON with `format: "web3d-studio"`. Loading validates every 
 | `npm run dev` | Development server. |
 | `npm run typecheck` | TypeScript check only. |
 | `npm run build:cli` | Bundle the CLI to `dist-cli/studio.mjs`. |
+| `npm run test` | Run the Vitest unit suite. |
+| `npm run check` | Run typecheck, unit tests, web build, and CLI build. |
 
 ## Testing
 
-`t.py` is an end-to-end test script. It drives the built editor in headless Chromium through Playwright, covering transforms, keyframes, playback, cameras, shading, scenes, save/load, import, export and autosave. It also checks that the page makes no network requests.
-
 ```sh
-npm run build
-pip install playwright && python -m playwright install chromium
-python t.py
+npm run test
+npm run check
 ```
 
-Run it from the project root, after a build. The last run passed all 56 checks. The test uses software WebGL, so it has not been run on real GPU hardware.
+The unit suite validates project parsing and object ID generation. Use `npm run check` for a complete typecheck and web/CLI build validation.
 
 ## Known limits
 
